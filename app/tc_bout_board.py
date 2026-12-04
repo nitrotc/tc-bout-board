@@ -85,6 +85,13 @@ def get_mat(matnum):
             return eachmat
 
 
+def find_bout_mat(bout_num):
+    """
+    Return the mat number containing bout_num, or None if not present in the meet.
+    """
+    return next((each_mat.get_mat_num() for each_mat in meet if bout_num in each_mat.get_mat_bouts()), None)
+
+
 def validate_match_spinbox(value):
     """
     Function checks that spinboxes contain integers between 1 and 99.
@@ -175,6 +182,9 @@ class Adminwin:
         self.match_num_spin = []
         self.match_spinner_label = []
 
+        # Track the last removed bout as (mat_num, bout_pos, bout_num) for single-step undo
+        self.last_removed = None
+
         # Init cleanup flag
         # This is used to decide if we should cleanup the information frame after initializing the meet set.
         self.wipe_mat_optmenu = False
@@ -239,6 +249,13 @@ class Adminwin:
         # Remove a match
         self.rm_button = Button(self.interactframe, text="Remove Match", command=self.rm_bout)
         self.rm_button.grid(sticky=W, column=0, row=mat_button_row)
+        self.undo_button = Button(
+            self.interactframe,
+            text="Undo Remove",
+            command=self.undo_rm_bout,
+            state=DISABLED,
+        )
+        self.undo_button.grid(sticky=W, column=1, row=mat_button_row, padx=4)
         self.last_removed_text = StringVar()
         self.last_removed_text.set("Last Removed: None")
         self.last_removed_label = Label(
@@ -314,6 +331,9 @@ class Adminwin:
                 temp_bouts_str.append(str(bout_num))
             temp_mat = WrMat(mat_num, temp_bouts_str)
             meet.add(temp_mat)
+
+        # Clear any prior undo state for the new meet
+        self.reset_undo_state()
 
         # Destroy all widgets associated with setting up a new board by calling the cleanup function.
         self.wipe_mat_optmenu = True
@@ -396,7 +416,15 @@ class Adminwin:
 
             # Clear listboxes as to not confuse the user after the selected a new setup
             self.clear_listboxes()
-            self.last_removed_text.set("Last Removed: None")
+            self.reset_undo_state()
+
+    def reset_undo_state(self):
+        """
+        Clear saved removal info and reset the undo button and status label.
+        """
+        self.last_removed = None
+        self.last_removed_text.set("Last Removed: None")
+        self.undo_button.config(state=DISABLED)
 
     def draw_lists(self):
         """
@@ -432,9 +460,41 @@ class Adminwin:
                 self.mat[i].delete(sel_bout_int)
                 # Make sure whatever the last selected position in listbox stays selected
                 self.mat[i].selection_set(sel_bout_int)
+                self.last_removed = (i + 1, sel_bout_int, removed_bout)
                 self.last_removed_text.set(f"Last Removed: {removed_bout} (MAT {i + 1})")
+                self.undo_button.config(state=NORMAL)
                 if self.board_running:
                     update_grid(i + 1)
+
+    def undo_rm_bout(self):
+        """
+        Restore the last removed bout back to its original mat and position.
+        """
+        if not self.last_removed:
+            return
+
+        matnum, bout_pos, bout_num = self.last_removed
+        cur_mat = get_mat(matnum)
+        if cur_mat is None:
+            return
+
+        dup_mat = find_bout_mat(bout_num)
+        if dup_mat is not None:
+            messagebox.showwarning(
+                "Duplicate Bout",
+                f"Cannot undo: Bout '{bout_num}' already exists on MAT {dup_mat}."
+            )
+            return
+
+        mat_idx = matnum - 1
+        insert_pos = min(bout_pos, len(cur_mat.get_mat_bouts()))
+        cur_mat.insert_bout(insert_pos, bout_num)
+        self.mat[mat_idx].insert(insert_pos, bout_num)
+        self.mat[mat_idx].selection_clear(0, END)
+        self.mat[mat_idx].selection_set(insert_pos)
+        self.reset_undo_state()
+        if self.board_running:
+            update_grid(matnum)
 
     def add_bout(self):
         """
@@ -453,7 +513,7 @@ class Adminwin:
                 continue
 
             # Check all mats in the meet for duplicate bout numbers
-            dup_mat = next((each_mat.get_mat_num() for each_mat in meet if box_val in each_mat.get_mat_bouts()), None)
+            dup_mat = find_bout_mat(box_val)
             if dup_mat is not None:
                 messagebox.showwarning(
                     "Duplicate Bout",
