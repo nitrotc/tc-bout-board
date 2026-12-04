@@ -67,7 +67,7 @@ def help_about():
     """
     Posts version and license information.
     """
-    messagebox.showinfo("About TC BOUT BOARD", "TC BOUT BOARD v1.0 Copyright (C) 2016 Anthony Cetera\n"
+    messagebox.showinfo("About TC BOUT BOARD", "TC BOUT BOARD v1.2 Copyright (C) 2016 Anthony Cetera\n"
                                                  "This program comes with ABSOLUTELY NO WARRANTY;"
                                                  " for details click Help --> About\n\n"
                                                  "This is free software, and you are welcome to redistribute it"
@@ -427,33 +427,39 @@ class Adminwin:
     def add_bout(self):
         """
         Free form entry box to add bouts to the list.
-        Currently only checks for duplicates on the same mat.
+        Checks all mats in the meet for duplicates and prevents duplicates from being entered.
         """
+        box_val = self.add_dialog.get()
+        if not box_val:
+            return
+
         # Iterate through each admin listbox and check for a selection
         for i in range(len(meet)):
             matnum = i + 1
-            duplicate = False
             sel_bout = self.mat[i].curselection()
-            # Get value in entry box
-            box_val = self.add_dialog.get()
-            # Check for a selection and no blank values
-            if sel_bout and box_val:
-                sel_bout_int = sel_bout[0]
-                cur_mat = get_mat(matnum)
-                # Check for duplicates
-                for check_dup in cur_mat.get_mat_bouts():
-                    if check_dup == box_val:
-                        duplicate = True
-                if not duplicate:
-                    # First update the mat object from the class WrMat with the new bout number
-                    cur_mat.insert_bout(sel_bout_int, self.add_dialog.get())
-                    # Keep the corresponding list box in sync
-                    # by inserting the new bout into the box in the same position
-                    self.mat[i].insert(sel_bout_int, self.add_dialog.get())
-                    # Check to see if the board is being displayed by checking the flag
-                    # If so, call out to redraw based on the mat queue that changed
-                    if self.board_running:
-                        update_grid(matnum)
+            if not sel_bout:
+                continue
+
+            # Check all mats in the meet for duplicate bout numbers
+            dup_mat = next((each_mat.get_mat_num() for each_mat in meet if box_val in each_mat.get_mat_bouts()), None)
+            if dup_mat is not None:
+                messagebox.showwarning(
+                    "Duplicate Bout",
+                    f"Bout '{box_val}' already exists on MAT {dup_mat}."
+                )
+                return
+
+            sel_bout_int = sel_bout[0]
+            cur_mat = get_mat(matnum)
+            # First update the mat object from the class WrMat with the new bout number
+            cur_mat.insert_bout(sel_bout_int, box_val)
+            # Keep the corresponding list box in sync
+            # by inserting the new bout into the box in the same position
+            self.mat[i].insert(sel_bout_int, box_val)
+            # Check to see if the board is being displayed by checking the flag
+            # If so, call out to redraw based on the mat queue that changed
+            if self.board_running:
+                update_grid(matnum)
 
     def start_board(self):
         """
