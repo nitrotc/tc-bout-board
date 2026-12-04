@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 #     "TC BOUT BOARD" a wrestling Match Bout Board application for youth matches or tournaments
-#     Copyright (C) 2016  Anthony Cetera
+#     Copyright (C) 2016, 2026  Anthony Cetera
 #
 #     This program is free software: you can redistribute it and/or modify
 #     it under the terms of the GNU General Public License as published by
@@ -67,10 +67,10 @@ def help_about():
     """
     Posts version and license information.
     """
-    messagebox.showinfo("About TC BOUT BOARD", "TC BOUT BOARD v1.2 Copyright (C) 2016 Anthony Cetera\n"
+    messagebox.showinfo("About TC BOUT BOARD", "TC BOUT BOARD v1.2 Copyright (C) 2016, 2026 Anthony Cetera\n"
                                                  "This program comes with ABSOLUTELY NO WARRANTY;"
                                                  " for details click Help --> About\n\n"
-                                                 "This is free software, and you are welcome to redistribute it"
+                                                 "This is free software, and you are welcome to redistribute it "
                                                  "under certain conditions; "
                                                  "please check the beginning of the source code for license details.")
 
