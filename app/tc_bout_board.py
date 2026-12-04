@@ -51,7 +51,7 @@ class WrMat:
         self.mat_bouts.append(bout_num)
 
     def finish_bout(self, bout_pos):
-        self.mat_bouts.pop(bout_pos)
+        return self.mat_bouts.pop(bout_pos)
 
     def insert_bout(self, bout_pos, bout_num):
         self.mat_bouts.insert(bout_pos, bout_num)
@@ -239,6 +239,16 @@ class Adminwin:
         # Remove a match
         self.rm_button = Button(self.interactframe, text="Remove Match", command=self.rm_bout)
         self.rm_button.grid(sticky=W, column=0, row=mat_button_row)
+        self.last_removed_text = StringVar()
+        self.last_removed_text.set("Last Removed: None")
+        self.last_removed_label = Label(
+            self.interactframe,
+            textvariable=self.last_removed_text,
+            bg='gray69',
+            relief=GROOVE,
+            padx=6,
+        )
+        self.last_removed_label.grid(sticky=W, column=2, row=mat_button_row)
 
         # Assign validation function to master for spinbox input validation
         # Each time a change is made inside the entry box of the spinner, the contents are evaluated against this.
@@ -386,6 +396,7 @@ class Adminwin:
 
             # Clear listboxes as to not confuse the user after the selected a new setup
             self.clear_listboxes()
+            self.last_removed_text.set("Last Removed: None")
 
     def draw_lists(self):
         """
@@ -417,10 +428,11 @@ class Adminwin:
             if sel_bout and (self.mat[i].size() - 1) != sel_bout[0]:
                 sel_bout_int = sel_bout[0]
                 cur_mat = get_mat(i+1)
-                cur_mat.finish_bout(sel_bout_int)
+                removed_bout = cur_mat.finish_bout(sel_bout_int)
                 self.mat[i].delete(sel_bout_int)
                 # Make sure whatever the last selected position in listbox stays selected
                 self.mat[i].selection_set(sel_bout_int)
+                self.last_removed_text.set(f"Last Removed: {removed_bout} (MAT {i + 1})")
                 if self.board_running:
                     update_grid(i + 1)
 
