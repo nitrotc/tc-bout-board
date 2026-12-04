@@ -18,8 +18,9 @@
 
 from os import system
 from platform import system as platform
-from tkinter import *
-from tkinter import messagebox
+from tkinter import END, Listbox, Menu, SINGLE, Spinbox, TclError, messagebox
+import customtkinter as ctk
+from PIL import Image
 
 # Global Variables
 meet = set([])
@@ -202,8 +203,8 @@ class Adminwin:
         self.master.title("BOUT BOARD ADMIN")
 
         # Draw a frame in the grid for a border
-        self.adminframe = Frame(self.master, bd=6, bg='gray90', relief=SUNKEN)
-        self.adminframe.grid(column=0, row=0)
+        self.adminframe = ctk.CTkFrame(self.master, border_width=2, corner_radius=8)
+        self.adminframe.grid(column=0, row=0, padx=8, pady=8, sticky="nsew")
         self.adminframe.grid_rowconfigure(0, weight=1)
         self.adminframe.grid_columnconfigure(0, weight=1)
 
@@ -217,7 +218,7 @@ class Adminwin:
         # Quit Menu
         self.quit_menu = Menu(self.menubar, tearoff=0)
         self.quit_menu.add_command(label="Close Board", command=self.stop_board)
-        self.quit_menu.add_command(label="Quit!", command=self.adminframe.quit)
+        self.quit_menu.add_command(label="Quit!", command=self.master.quit)
         self.menubar.add_cascade(label="Quit Menu", menu=self.quit_menu)
         # Help Menu
         self.help_menu = Menu(self.menubar, tearoff=0)
@@ -234,57 +235,98 @@ class Adminwin:
             matlabelrow = ((i // 3) * 2) + mat_start_row
             matrow = matlabelrow + 1
             scrollcol = matcol + 1
-            self.matlabel.append(Label(self.adminframe, text="MAT " + str(matnum)))
-            self.sbmat.append(Scrollbar(self.adminframe, orient=VERTICAL))
-            self.mat.append(Listbox(self.adminframe, selectmode=SINGLE, yscrollcommand=self.sbmat[i].set))
-            self.sbmat[i].config(command=self.mat[i].yview)
-            self.matlabel[i].grid(sticky=(N, W), column=matcol, row=matlabelrow)
-            self.mat[i].grid(sticky=(N, W), column=matcol, row=matrow)
-            self.sbmat[i].grid(sticky=(N, S), column=scrollcol, row=matrow)
+            self.matlabel.append(
+                ctk.CTkLabel(
+                    self.adminframe,
+                    text="MAT " + str(matnum),
+                    font=ctk.CTkFont(weight="bold"),
+                )
+            )
+            self.sbmat.append(
+                ctk.CTkScrollbar(
+                    self.adminframe,
+                    orientation="vertical",
+                    width=16,
+                    height=180,
+                    corner_radius=4,
+                    fg_color=("gray80", "gray18"),
+                    button_color=("#3B8ED0", "#1F6AA5"),
+                    button_hover_color=("#36719F", "#144870"),
+                )
+            )
+            self.mat.append(
+                Listbox(
+                    self.adminframe,
+                    selectmode=SINGLE,
+                    yscrollcommand=self.sbmat[i].set,
+                    borderwidth=1,
+                    highlightthickness=1,
+                )
+            )
+            self.sbmat[i].configure(command=self.mat[i].yview)
+            self.matlabel[i].grid(sticky="nw", column=matcol, row=matlabelrow, padx=(8, 0), pady=(6, 0))
+            self.mat[i].grid(sticky="nsew", column=matcol, row=matrow, padx=(8, 0), pady=(0, 8))
+            self.sbmat[i].grid(sticky="ns", column=scrollcol, row=matrow, padx=(2, 8), pady=(0, 8))
 
         # Draw interactive area
-        self.interactframe = Frame(self.master, bd=6, bg='gray69', relief=SUNKEN)
-        self.interactframe.grid(sticky=(E, W), column=0, columnspan=2, row=1)
+        self.interactframe = ctk.CTkFrame(self.master, border_width=2, corner_radius=8)
+        self.interactframe.grid(sticky="ew", column=0, columnspan=2, row=1, padx=8, pady=(0, 8))
 
         # Remove a match
-        self.rm_button = Button(self.interactframe, text="Remove Match", command=self.rm_bout)
-        self.rm_button.grid(sticky=W, column=0, row=mat_button_row)
-        self.undo_button = Button(
+        self.rm_button = ctk.CTkButton(self.interactframe, text="Remove Match", command=self.rm_bout)
+        self.rm_button.grid(sticky="w", column=0, row=mat_button_row, padx=8, pady=(8, 4))
+        self.undo_button = ctk.CTkButton(
             self.interactframe,
             text="Undo Remove",
             command=self.undo_rm_bout,
-            state=DISABLED,
+            state="disabled",
         )
-        self.undo_button.grid(sticky=W, column=1, row=mat_button_row, padx=4)
-        self.last_removed_text = StringVar()
-        self.last_removed_text.set("Last Removed: None")
-        self.last_removed_label = Label(
+        self.undo_button.grid(sticky="w", column=1, row=mat_button_row, padx=4, pady=(8, 4))
+        self.last_removed_text = ctk.StringVar(value="Last Removed: None")
+        self.last_removed_label = ctk.CTkLabel(
             self.interactframe,
+            text="",
             textvariable=self.last_removed_text,
-            bg='gray69',
-            relief=GROOVE,
-            padx=6,
+            fg_color=("gray85", "gray25"),
+            border_width=1,
+            border_color=("gray60", "gray45"),
+            corner_radius=6,
+            padx=8,
         )
-        self.last_removed_label.grid(sticky=W, column=2, row=mat_button_row)
+        self.last_removed_label.grid(sticky="w", column=2, row=mat_button_row, padx=(4, 8), pady=(8, 4))
 
         # Assign validation function to master for spinbox input validation
         # Each time a change is made inside the entry box of the spinner, the contents are evaluated against this.
         validate_insert_cmd = self.master.register(validate_insert_match)
 
         # Insert a match
-        self.add_button = Button(self.interactframe, text="Add Match at Selection", command=self.add_bout)
-        self.add_button.grid(column=0, row=mat_button_row + 1)
-        self.add_dialog = Entry(self.interactframe, validate='all', validatecommand=(validate_insert_cmd, '%P'), bd=3)
-        self.add_dialog.grid(column=2, row=mat_button_row + 1)
+        self.add_button = ctk.CTkButton(
+            self.interactframe,
+            text="Add Match at Selection",
+            width=160,
+            command=self.add_bout,
+        )
+        self.add_button.grid(sticky="w", column=0, row=mat_button_row + 1, padx=8, pady=(4, 8))
+        self.add_dialog = ctk.CTkEntry(
+            self.interactframe,
+            validate="all",
+            validatecommand=(validate_insert_cmd, "%P"),
+            border_width=2,
+        )
+        self.add_dialog.grid(sticky="w", column=2, row=mat_button_row + 1, padx=(4, 8), pady=(4, 8))
 
         # Draw information message area
-        self.infoframe = Frame(self.master, bd=6, bg='gray69', relief=SUNKEN)
-        self.infoframe.grid(sticky=(N, S), column=1, row=0)
-        self.infoframe.grid_columnconfigure(0, minsize=200)
-        self.infolabel = Label(self.infoframe, text="Information Area", fg='blue', relief=GROOVE)
-        self.infospacer = Label(self.infoframe)
-        self.infospacer.grid(column=1, row=0, padx=36)
-        self.infolabel.grid(sticky=(E, W), column=0, row=0, columnspan=2)
+        self.infoframe = ctk.CTkFrame(self.master, border_width=2, corner_radius=8)
+        self.infoframe.grid(sticky="ns", column=1, row=0, padx=(0, 8), pady=8)
+        self.infoframe.grid_columnconfigure(0, minsize=220)
+        self.infoframe.grid_columnconfigure(1, minsize=90)
+        self.infolabel = ctk.CTkLabel(
+            self.infoframe,
+            text="Information Area",
+            text_color=("#1f538d", "#66b2ff"),
+            font=ctk.CTkFont(weight="bold"),
+        )
+        self.infolabel.grid(sticky="ew", column=0, row=0, columnspan=2, padx=8, pady=(8, 4))
 
     def cleanup_init(self):
         """
@@ -319,7 +361,7 @@ class Adminwin:
         meet = set([])
 
         # Time to get the user input for the number of mats running today.
-        mat_qty = self.init_mat_num.get()
+        mat_qty = int(self.init_mat_num.get())
 
         # Create each list of matches and add them to the meet.
         for count in range(mat_qty):
@@ -347,6 +389,7 @@ class Adminwin:
          Method generates spinboxes to input number of matches per mat.  Then, generates
          the list of match numbers from x01-x99.
         """
+        matsval = int(matsval)
         # Assign validation function to master for spinbox input validation
         # Each time a change is made inside the entry box of the spinner, the contents are evaluated against this.
         validate_spin_cmd = self.master.register(validate_match_spinbox)
@@ -360,20 +403,29 @@ class Adminwin:
         # Create and draw the spinboxes based on the number of mats chosen.
         # These spinboxes allow the user to select the number of bouts per mat.
         for mat_num in range(1, matsval + 1):
-            self.match_spinner_label.append(Label(self.infoframe, text="Number of bouts on MAT " + str(mat_num)))
+            self.match_spinner_label.append(
+                ctk.CTkLabel(self.infoframe, text="Number of bouts on MAT " + str(mat_num))
+            )
             self.match_num_spin.append(Spinbox(self.infoframe,
                                                from_=1,
                                                to=99,
                                                width=6,
                                                validate='all',
                                                validatecommand=(validate_spin_cmd, '%P')))
-            self.match_spinner_label[mat_num - 1].grid(column=0, row=mat_num + 1)
-            self.match_num_spin[mat_num - 1].grid(column=1, row=mat_num + 1)
+            self.match_spinner_label[mat_num - 1].grid(column=0, row=mat_num + 1, padx=8, pady=2, sticky="w")
+            self.match_num_spin[mat_num - 1].grid(column=1, row=mat_num + 1, padx=8, pady=2)
 
         # Button to init all values selected
         # Calls function to set up meet set and destroy init widgets.
-        self.init_button = Button(self.infoframe, text="Initialize Meet", bg='red', command=self.meet_init)
-        self.init_button.grid(column=0, row=self.maxmats + 2)
+        self.init_button = ctk.CTkButton(
+            self.infoframe,
+            text="Initialize Meet",
+            fg_color="#c0392b",
+            hover_color="#962d22",
+            text_color="white",
+            command=self.meet_init,
+        )
+        self.init_button.grid(column=0, row=self.maxmats + 2, padx=8, pady=(8, 8))
 
     def clear_listboxes(self):
         """
@@ -389,22 +441,23 @@ class Adminwin:
         """
         if messagebox.askyesno("Initialize", "Board will reset.\nAre you sure?"):
             # Create a list to hold the Optionmenu choices for the number of mats running
-            mat_opts_list = list(range(1, self.maxmats + 1))
+            mat_opts_list = [str(i) for i in range(1, self.maxmats + 1)]
 
-            # Track a variable for when hte number of mats changes...as an integer.
-            self.init_mat_num = IntVar()
-
-            # Set the default to the 3rd value in the list.  Should always be the integer 3.
-            self.init_mat_num.set(mat_opts_list[2])
+            # Track the number of mats as a string for CTkOptionMenu.
+            # Set the default to the 3rd value in the list ("3").
+            self.init_mat_num = ctk.StringVar(value=mat_opts_list[2])
 
             # Create the drop down menu.
-            self.init_mat_label = Label(self.infoframe, text="Number of mats running today?")
-            self.init_mat_optmenu = OptionMenu(self.infoframe,
-                                               self.init_mat_num,
-                                               *mat_opts_list,
-                                               command=self.draw_matchnum_spin)
-            self.init_mat_label.grid(column=0, row=1)
-            self.init_mat_optmenu.grid(sticky=EW, column=1, row=1)
+            self.init_mat_label = ctk.CTkLabel(self.infoframe, text="Number of mats running today?")
+            self.init_mat_optmenu = ctk.CTkOptionMenu(
+                self.infoframe,
+                variable=self.init_mat_num,
+                values=mat_opts_list,
+                width=90,
+                command=self.draw_matchnum_spin,
+            )
+            self.init_mat_label.grid(column=0, row=1, padx=8, pady=4, sticky="w")
+            self.init_mat_optmenu.grid(sticky="ew", column=1, row=1, padx=8, pady=4)
 
             # Check to see if list of spinners has values
             # If not, generate some spinners with the default value of the Optionmenu
@@ -424,7 +477,7 @@ class Adminwin:
         """
         self.last_removed = None
         self.last_removed_text.set("Last Removed: None")
-        self.undo_button.config(state=DISABLED)
+        self.undo_button.configure(state="disabled")
 
     def draw_lists(self):
         """
@@ -462,7 +515,7 @@ class Adminwin:
                 self.mat[i].selection_set(sel_bout_int)
                 self.last_removed = (i + 1, sel_bout_int, removed_bout)
                 self.last_removed_text.set(f"Last Removed: {removed_bout} (MAT {i + 1})")
-                self.undo_button.config(state=NORMAL)
+                self.undo_button.configure(state="normal")
                 if self.board_running:
                     update_grid(i + 1)
 
@@ -541,7 +594,7 @@ class Adminwin:
         """
         if not self.board_running and meet:
             self.board_running = True
-            self.board_window = Toplevel(self.master)
+            self.board_window = ctk.CTkToplevel(self.master)
             self.board_window.geometry('1024x768')
 
             # Capture destroy events.  This makes it board_running flag consistent no matter how window is destroyed.
@@ -578,6 +631,12 @@ class Boardwin:
         # "text" globals hold the actual values that will be in each row of the grid
         global meet, nw_text, od_text, dd_text, ith_text, team_image
 
+        # Reset StringVar lists when opening a new board window
+        nw_text.clear()
+        od_text.clear()
+        dd_text.clear()
+        ith_text.clear()
+
         # Set up the child window
         self.master = master
         self.master.title("BOUT BOARD")
@@ -587,8 +646,8 @@ class Boardwin:
         self.master.columnconfigure(0, weight=1)
 
         # Put a frame in the grid hold the bout board matrix
-        self.boardframe = Frame(self.master, bd=6, relief=SUNKEN)
-        self.boardframe.grid(sticky=N+S+E+W, column=0, row=0)
+        self.boardframe = ctk.CTkFrame(self.master, border_width=4, corner_radius=0)
+        self.boardframe.grid(sticky="nsew", column=0, row=0)
 
         # Determine number of mats for iterations of mats.
         self.active_mats = len(meet)
@@ -606,31 +665,33 @@ class Boardwin:
         self.dd_label = []
         self.ith_label = []
 
-        # Formatting variables.  In this case only one just to set up the border around each grid box.
-        bb_relief = RIDGE
-
         # Attempt to define a variable to render the corner image.
         # If the attempt fails, skip this altogether.
         try:
-            corner_image = PhotoImage(file=team_image)
-        except TclError:
+            with Image.open(team_image) as pil_img:
+                logo_img = pil_img.copy()
+            corner_image = ctk.CTkImage(light_image=logo_img, dark_image=logo_img, size=logo_img.size)
+        except (FileNotFoundError, OSError):
             corner_image = None
 
         # Make all the columns resizable
         # The 1st column will maintain 2/3 the width of the other ones.
         for x in range(max_x):
             if x == 0:
-                self.boardframe.columnconfigure(x, weight=2)
+                self.boardframe.columnconfigure(x, weight=2, minsize=220)
             else:
-                self.boardframe.columnconfigure(x, weight=3)
+                self.boardframe.columnconfigure(x, weight=3, uniform="matcol")
 
         # Make all the rows resizable
         # The 1st row will be 2/3 the height of the other rows.
         for y in range(max_y):
             if y == 0:
-                self.boardframe.rowconfigure(y, weight=2)
+                self.boardframe.rowconfigure(y, weight=2, uniform="headerrow")
             else:
-                self.boardframe.rowconfigure(y, weight=3)
+                self.boardframe.rowconfigure(y, weight=3, uniform="boutrow")
+
+        cell_border_width = 2
+        cell_border_color = "gray35"
 
         # Draw the first row of the grid
         # Create the column headers based on how many mats there are
@@ -638,23 +699,42 @@ class Boardwin:
             # Special handling of (0,0)
             # make it an image not text like the others
             if mat_column == 0:
-                self.header_row.append(Label(self.boardframe, image=corner_image,
-                                             bg='goldenrod', relief=bb_relief))
+                self.header_row.append(
+                    ctk.CTkLabel(
+                        self.boardframe,
+                        text="",
+                        image=corner_image,
+                        fg_color="goldenrod",
+                        border_width=cell_border_width,
+                        border_color=cell_border_color,
+                        corner_radius=0,
+                    )
+                )
                 self.header_row[0].image = corner_image
             # The rest of the columns will display the mat number
             else:
-                self.header_row.append(Label(self.boardframe, text="MAT " + str(mat_column),
-                                             font='Helvetica 42 bold', bg='goldenrod', relief=bb_relief))
+                self.header_row.append(
+                    ctk.CTkLabel(
+                        self.boardframe,
+                        text="MAT " + str(mat_column),
+                        font=ctk.CTkFont(family="Helvetica", size=42, weight="bold"),
+                        fg_color="goldenrod",
+                        text_color="black",
+                        border_width=cell_border_width,
+                        border_color=cell_border_color,
+                        corner_radius=0,
+                    )
+                )
             # Time to place the contents of the list instance into the first row of the grid
-            self.header_row[mat_column].grid(sticky=N+S+E+W, column=mat_column, row=0)
+            self.header_row[mat_column].grid(sticky="nsew", column=mat_column, row=0)
 
         # Initialize the rest of the board with the following for loop
         for pos in range(max_x):
             # By setting up each list entry as a StringVar, changing them redraws the new value
-            nw_text.append(StringVar())
-            od_text.append(StringVar())
-            dd_text.append(StringVar())
-            ith_text.append(StringVar())
+            nw_text.append(ctk.StringVar())
+            od_text.append(ctk.StringVar())
+            dd_text.append(ctk.StringVar())
+            ith_text.append(ctk.StringVar())
 
             if pos == 0:
                 # Static row headers for column 0
@@ -669,43 +749,41 @@ class Boardwin:
 
             # Define formatting variables based on the column number being worked on
             if pos == 0:
-                grid_color = 'goldenrod'
-                grid_font = 'Helvetica 40 bold'
-                # By setting the grid width, in characters, we insure the auto resize
-                # won't shrink or grow the grid squares based on the contents
-                # 9 is the number of characters in the word "Wrestling"
-                grid_width = 9
+                grid_color = "goldenrod"
+                grid_font = ctk.CTkFont(family="Helvetica", size=40, weight="bold")
             else:
-                grid_color = 'light goldenrod'
-                grid_font = 'Helvetica 60 bold'
-                # By setting the grid width, in characters, we insure the auto resize
-                # won't shrink or grow the grid squares based on the contents
-                # 5 characters gives us room for a 5 character bout number
-                grid_width = 5
+                grid_color = "light goldenrod"
+                grid_font = ctk.CTkFont(family="Helvetica", size=60, weight="bold")
 
-            # As each column position is updated establish a label widget for the value
-            # Now Wrestling
-            self.nw_label.append(Label(self.boardframe, textvariable=nw_text[pos], height=2,
-                                       font=grid_font, bg=grid_color, relief=bb_relief, width=grid_width))
-            # On Deck
-            self.od_label.append(Label(self.boardframe, textvariable=od_text[pos], height=2,
-                                       font=grid_font, bg=grid_color, relief=bb_relief, width=grid_width))
-            # Double Deck
-            self.dd_label.append(Label(self.boardframe, textvariable=dd_text[pos], height=2,
-                                       font=grid_font, bg=grid_color, relief=bb_relief, width=grid_width))
-            # In the Hole
-            self.ith_label.append(Label(self.boardframe, textvariable=ith_text[pos], height=2,
-                                        font=grid_font, bg=grid_color, relief=bb_relief, width=grid_width))
-
-            # Place each bout label on the grid
-            self.nw_label[pos].grid(sticky=N + S + E + W, column=pos, row=1)
-            self.od_label[pos].grid(sticky=N + S + E + W, column=pos, row=2)
-            self.dd_label[pos].grid(sticky=N + S + E + W, column=pos, row=3)
-            self.ith_label[pos].grid(sticky=N + S + E + W, column=pos, row=4)
+            # As each column position is updated establish a label widget for each row
+            for row_idx, (label_list, text_var) in enumerate(
+                (
+                    (self.nw_label, nw_text[pos]),
+                    (self.od_label, od_text[pos]),
+                    (self.dd_label, dd_text[pos]),
+                    (self.ith_label, ith_text[pos]),
+                ),
+                start=1,
+            ):
+                lbl = ctk.CTkLabel(
+                    self.boardframe,
+                    text="",
+                    textvariable=text_var,
+                    font=grid_font,
+                    fg_color=grid_color,
+                    text_color="black",
+                    border_width=cell_border_width,
+                    border_color=cell_border_color,
+                    corner_radius=0,
+                )
+                lbl.grid(sticky="nsew", column=pos, row=row_idx)
+                label_list.append(lbl)
 
 
 def main():
-    root = Tk()
+    ctk.set_appearance_mode("System")
+    ctk.set_default_color_theme("blue")
+    root = ctk.CTk()
     app1 = Adminwin(root)
     root.mainloop()
     try:

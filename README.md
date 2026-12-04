@@ -16,6 +16,7 @@ TC Bout Board is a Python 3 application.  All you should need is Python 3 to get
 download it from [Python.org](https://www.python.org/) and  follow the install instructions. 
 - Python 3
 - Tkinter installed with Python (should be included in your Python distro)
+- `customtkinter` and `pillow` (`pip install -r requirements.txt`)
 - An XGA resolution projector
 - ***Optional:***  
 Create an image file to put a logo on your bout board.
@@ -26,7 +27,7 @@ Name the file bb_team_image.gif
 
 - *If you are unfamiliar with installing python or python applications, try reading the windows install example here:*
    [tc-bout-board Windows Install](https://github.com/nitrotc/tc-bout-board/blob/master/docs/tc-bout-board-win-install.pdf)
-- Install a Python 3 environment that includes Tkinter.
+- Install a Python 3 environment that includes Tkinter, then install dependencies (`pip install -r requirements.txt`).
 - Create a directory called ./dzdtsoftware/tc_bout_board. You can put this in C:\, /opt, your home directory or wherever.
 - Copy tc_bout_board.py and bb_team_image.gif from the ~app directory to the new directory.  
 
