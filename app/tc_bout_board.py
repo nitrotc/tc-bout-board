@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 #     "TC BOUT BOARD" a wrestling Match Bout Board application for youth matches or tournaments
 #     Copyright (C) 2016  Anthony Cetera
@@ -18,8 +18,8 @@
 
 from os import system
 from platform import system as platform
-from Tkinter import *
-import tkMessageBox
+from tkinter import *
+from tkinter import messagebox
 
 # Global Variables
 meet = set([])
@@ -67,7 +67,7 @@ def help_about():
     """
     Posts version and license information.
     """
-    tkMessageBox.showinfo("About TC BOUT BOARD", "TC BOUT BOARD v1.0 Copyright (C) 2016 Anthony Cetera\n"
+    messagebox.showinfo("About TC BOUT BOARD", "TC BOUT BOARD v1.0 Copyright (C) 2016 Anthony Cetera\n"
                                                  "This program comes with ABSOLUTELY NO WARRANTY;"
                                                  " for details click Help --> About\n\n"
                                                  "This is free software, and you are welcome to redistribute it"
@@ -357,7 +357,7 @@ class Adminwin:
         Create a list from 1 to the maximum number of mats on the floor.
         This establishes the options for the Optionmenu of mats running this day
         """
-        if tkMessageBox.askyesno("Initialize", "Board will reset.\nAre you sure?"):
+        if messagebox.askyesno("Initialize", "Board will reset.\nAre you sure?"):
             # Create a list to hold the Optionmenu choices for the number of mats running
             mat_opts_list = list(range(1, self.maxmats + 1))
 

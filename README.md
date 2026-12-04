@@ -12,9 +12,9 @@ The application is designed to leverage an XGA resolution projector to display a
 - Resizable board: What if I have a WXGA projector?  Should still work well.  
 
 ## Requirements
-TC Bout Board is a python 2 application.  All you should need is python 2.7.12 to get this working.  To install python, 
+TC Bout Board is a Python 3 application.  All you should need is Python 3 to get this working.  To install python, 
 download it from [Python.org](https://www.python.org/) and  follow the install instructions. 
-- Python 2.7.12
+- Python 3
 - Tkinter installed with Python (should be included in your Python distro)
 - An XGA resolution projector
 - ***Optional:***  
@@ -26,7 +26,7 @@ Name the file bb_team_image.gif
 
 - *If you are unfamiliar with installing python or python applications, try reading the windows install example here:*
    [tc-bout-board Windows Install](https://github.com/nitrotc/tc-bout-board/blob/master/docs/tc-bout-board-win-install.pdf)
-- Install Python 2.7.12 environment that includes Tkinter.
+- Install a Python 3 environment that includes Tkinter.
 - Create a directory called ./dzdtsoftware/tc_bout_board. You can put this in C:\, /opt, your home directory or wherever.
 - Copy tc_bout_board.py and bb_team_image.gif from the ~app directory to the new directory.  
 
